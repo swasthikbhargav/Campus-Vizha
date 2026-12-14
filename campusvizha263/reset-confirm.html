@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Change Password - Campus Vizha</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo"><a href="/" style="text-decoration:none; color:inherit;"><h2>Campus Vizha</h2></a></div>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/login/">Login</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="section">
+        <div class="auth-card" style="max-width: 450px;">
+            <h2>Set New Password</h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">Please choose a strong password to secure your account.</p>
+
+            <form id="changePassForm" onsubmit="event.preventDefault(); handlePasswordChange();">
+                <div id="changeStatus" style="display:none; border-radius:8px; padding:15px; margin-bottom:20px; font-size:14px;"></div>
+                
+                <div class="input-group">
+                    <label>New Password</label>
+                    <div class="password-container" style="margin-top: 8px; margin-bottom: 0;">
+                        <input type="password" id="newPassword" placeholder="Minimum 8 characters" required style="padding: 12px;">
+                        <span class="eye-toggle" onclick="togglePassword('newPassword', this)" title="Toggle Visibility">👁️‍🗨️</span>
+                    </div>
+                </div>
+
+                <div class="input-group" style="margin-top: 15px;">
+                    <label>Confirm New Password</label>
+                    <div class="password-container" style="margin-top: 8px; margin-bottom: 0;">
+                        <input type="password" id="confirmPassword" placeholder="Repeat new password" required style="padding: 12px;">
+                        <span class="eye-toggle" onclick="togglePassword('confirmPassword', this)" title="Toggle Visibility">👁️‍🗨️</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">Update Password</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="/js/script.js?v=9"></script>
+    <script>
+        async function handlePasswordChange() {
+            const pass = document.getElementById('newPassword').value;
+            const conf = document.getElementById('confirmPassword').value;
+            const statusDiv = document.getElementById('changeStatus');
+
+            if (pass !== conf) {
+                statusDiv.style.display = 'block';
+                statusDiv.style.background = 'rgba(239, 68, 68, 0.1)';
+                statusDiv.style.color = '#ef4444';
+                statusDiv.innerText = 'Passwords do not match!';
+                return;
+            }
+
+            statusDiv.style.display = 'block';
+            statusDiv.style.background = 'rgba(16, 185, 129, 0.1)';
+            statusDiv.style.color = '#10b981';
+            statusDiv.innerText = 'Password updated successfully! Redirecting to login...';
+
+            setTimeout(() => {
+                window.location.href = '/login/';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

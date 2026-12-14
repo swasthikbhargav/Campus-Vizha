@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate - Campus Vizha</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        /* CSS to ensure only the certificate prints, not the nav/buttons */
+        @media print {
+            header, .no-print, footer, .input-area {
+                display: none !important;
+            }
+            .certificate-card {
+                border: 10px double #6a11cb !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+            }
+        }
+
+        .certificate-card {
+            margin-top: 30px; 
+            border: 5px solid #2575fc; 
+            padding: 60px 40px; 
+            text-align: center;
+            background: #fff;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <header class="no-print">
+        <nav>
+            <div style="display:flex; align-items:center; gap:15px;">
+                <a href="javascript:history.back()" style="color:white; text-decoration:none; font-size:24px;" title="Go Back">←</a>
+                <div class="logo"><h2>Campus Vizha</h2></div>
+            </div>
+            <ul>
+                <li><a href="#" onclick="toggleTheme(); return false;" class="theme-btn" style="font-size: 18px;" title="Toggle Theme"><span class="theme-icon">☀️</span></a></li>
+                <li><a id="backBtn" href="/student-dashboard/">Back to Dashboard</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="section">
+        <div class="input-area no-print" style="text-align: center; margin-bottom: 20px;">
+            <h2>Generate Your Certificate</h2>
+            <p>Verify your name below before printing.</p>
+            <input type="text" id="studentName" placeholder="Enter your full name">
+            <button class="btn" onclick="generateCertificate()">Update Preview</button>
+            <button class="btn" style="background: #2e7d32;" onclick="window.print()">Download / Print</button>
+        </div>
+
+        <div class="certificate-card" id="printableCertificate">
+            <h3 style="text-transform: uppercase; letter-spacing: 2px; color: #666;">Certificate of Participation</h3>
+            <hr style="width: 50px; border: 2px solid #6a11cb; margin: 20px auto;">
+            
+            <p style="font-style: italic; font-size: 1.2rem;">This is to certify that</p>
+            
+            <h1 id="certName" style="color: #6a11cb; margin: 30px 0; font-family: 'Georgia', serif; font-size: 3rem;">
+                [Your Name Here]
+            </h1>
+            
+            <p style="max-width: 600px; margin: 0 auto; line-height: 1.6;">
+                has successfully participated in the <strong>Technical Symposium</strong> 
+                organized by the Department of Computer Science and Design at 
+                <strong>Sona College of Technology</strong> via the Campus Vizha platform.
+            </p>
+
+            <div style="margin-top: 50px; display: flex; justify-content: space-around;">
+                <div>
+                    <div style="border-top: 1px solid #000; width: 150px; margin-top: 40px;"></div>
+                    <p>Event Coordinator</p>
+                </div>
+                <div>
+                    <div style="border-top: 1px solid #000; width: 150px; margin-top: 40px;"></div>
+                    <p>Principal</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/script.js?v=9"></script>
+    <script>
+        // Local script to auto-fill if data exists
+        window.addEventListener('DOMContentLoaded', () => {
+            const role = getCookie("userRole") || "student";
+            document.getElementById('backBtn').href = "/" + role + "-dashboard/";
+
+            const savedName = getCookie("userName"); // Assuming you save this at login/reg
+            if (savedName) {
+                document.getElementById('studentName').value = savedName;
+                document.getElementById('certName').innerText = savedName;
+            }
+        });
+    </script>
+</body>
+</html>

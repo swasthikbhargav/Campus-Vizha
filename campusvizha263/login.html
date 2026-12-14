@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Campus Vizha</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <div style="display:flex; align-items:center; gap:15px;">
+                <a href="javascript:history.back()" style="color:white; text-decoration:none; font-size:24px;" title="Go Back">←</a>
+                <div class="logo"><a href="/" style="text-decoration:none; color:inherit;"><h2>Campus Vizha</h2></a></div>
+            </div>
+            <ul>
+                <li><a href="#" onclick="toggleTheme(); return false;" class="theme-btn" style="font-size: 18px;" title="Toggle Theme"><span class="theme-icon">☀️</span></a></li>
+                <li><a href="/">Home</a></li>
+                <li><a href="/events/">Events</a></li>
+                <li id="nav-dashboard" style="display:none;"><a href="#">Dashboard</a></li>
+                <li id="nav-login"><a href="/login/">Login</a></li>
+                <li id="nav-logout" style="display:none;"><a href="#" onclick="logoutUser()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="section">
+        <div class="auth-card">
+            <h2>Login</h2>
+            <p style="color: #666; margin-bottom: 20px;">Access your Campus Vizha account.</p>
+
+            <form id="loginForm" onsubmit="event.preventDefault(); loginUser();" style="position: relative;">
+                <div id="loginError" style="display:none; background:rgba(239,68,68,0.1); color:#ef4444; border:1px solid rgba(239,68,68,0.2); border-radius:8px; padding:10px; margin-bottom:15px; font-size:13px; font-weight: 500;"></div>
+                
+                <input type="text" id="username" placeholder="Username" required>
+                <div class="password-container">
+                    <input type="password" id="password" placeholder="Password" required>
+                    <span class="eye-toggle" onclick="togglePassword('password', this)" title="Toggle Visibility">👁️‍🗨️</span>
+                </div>
+                
+                <select id="role" required>
+                    <option value="" disabled selected>Select Your Role</option>
+                    <option value="student">Student</option>
+                    <option value="organizer">Organizer</option>
+                    <option value="admin">Admin</option>
+                </select>
+
+                <button type="submit" class="btn" style="width: 100%;">Login with Password</button>
+                <div style="text-align: center; margin-top: 15px;">
+                    <a href="/forgot-password/" style="font-size: 13px; color: var(--accent-color); text-decoration: none; font-weight: 600;">Forgot Password?</a>
+                </div>
+            </form>
+
+            <div class="divider">
+                <hr><span>OR</span><hr>
+            </div>
+
+            <div id="g_id_onload"
+                 data-client_id="CONFIGURE_GOOGLE_CLIENT_ID"
+                 data-callback="handleCredentialResponse">
+            </div>
+            <div class="g_id_signin" data-type="standard" data-shape="pill" data-theme="outline" data-text="signin_with" data-size="large" style="display: flex; justify-content: center;"></div>
+
+            <p style="margin-top: 25px; font-size: 14px;">
+                Don't have an account? <a href="/register/" style="color: #6a11cb; font-weight: 600;">Register here</a>
+            </p>
+        </div>
+    </main>
+
+    <script src="/js/script.js?v=9"></script>
+</body>
+</html>

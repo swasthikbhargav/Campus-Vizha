@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Campus Vizha</title>
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <!-- Razorpay Payment Integration Script -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        .registration-form { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; text-align: left; }
+        .registration-form label { font-weight: bold; color: var(--text-main); }
+        .registration-form input { padding: 12px; border: 1px solid var(--glass-border); border-radius: 8px; font-size: 14px; transition: 0.3s; background: var(--glass-bg); color: var(--text-main); }
+        .registration-form input:focus { border-color: #6a11cb; outline: none; box-shadow: 0 0 5px rgba(106, 17, 203, 0.2); }
+        .submit-btn { background: var(--primary-grad); color: white; padding: 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div style="display:flex; align-items:center; gap:15px;">
+                <a href="javascript:history.back()" style="color:white; text-decoration:none; font-size:24px;" title="Go Back">←</a>
+                <div class="logo"><h2>Campus Vizha</h2></div>
+            </div>
+            <ul>
+                <li><a href="#" onclick="toggleTheme(); return false;" class="theme-btn" style="font-size: 18px;" title="Toggle Theme"><span class="theme-icon">☀️</span></a></li>
+                <li><a href="/">Home</a></li>
+                <li id="nav-dashboard" style="display:none;"><a href="#">Dashboard</a></li>
+                <li id="nav-login"><a href="/login/">Login</a></li>
+                <li id="nav-logout" style="display:none;"><a href="#" onclick="logoutUser()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="section">
+        <div class="card" style="max-width: 800px; margin: auto; padding: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div>
+                    <h2 id="event-title" style="font-size: 2rem;">Loading...</h2>
+                    <p id="event-meta" style="margin-top: 5px;">📍 Venue | 📅 Date</p>
+                </div>
+                <div>
+                    <span id="event-badge" class="badge tech" style="display:none; padding:5px 12px; border-radius:20px; margin-right:5px;">Technical</span>
+                    <span id="price-badge" class="badge" style="display:none; padding:5px 12px; border-radius:20px;">Free</span>
+                </div>
+            </div>
+            
+            <hr style="margin: 25px 0; border: 0; border-top: 1px solid #eee;">
+            
+            <h3>Event Description</h3>
+            <p id="event-desc" style="line-height: 1.7;">
+                Please wait while we fetch the event details...
+            </p>
+
+            <div id="reg-section" style="margin-top: 40px; padding: 25px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 12px;">
+                <h3 id="reg-title" style="color: var(--text-main);">Register for this Event</h3>
+                
+                <div id="login-prompt" style="display: none; text-align: center; padding: 20px;">
+                    <p style="color: var(--text-muted);">You must be logged in as a Student to register.</p>
+                    <button class="btn" onclick="location.href='/login/'" style="margin-top:10px;">Login Now</button>
+                </div>
+
+                <form id="eventForm" class="registration-form" style="display: none;">
+                    <label for="userName">Full Name</label>
+                    <input type="text" id="userName" placeholder="Your Name" required>
+
+                    <label for="userDept">Department</label>
+                    <input type="text" id="userDept" placeholder="e.g., Computer Science" required>
+
+                    <label for="userReg">Register Number</label>
+                    <input type="text" id="userReg" placeholder="Your College ID" required>
+
+                    <button type="submit" class="submit-btn">Confirm My Spot</button>
+                </form>
+            </div>
+
+            <div id="payment-gateway" style="display:none; margin-top: 40px; padding: 35px; background: var(--glass-bg); border-radius: 16px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); text-align: center; max-width: 500px; margin-left: auto; margin-right: auto;">
+                <div style="display:flex; justify-content:center; align-items:center; margin-bottom:15px; gap:10px;">
+                    <span style="font-size: 28px;">💳</span>
+                    <h3 style="margin: 0; font-size: 1.5rem;">Secure Checkout</h3>
+                </div>
+                
+                <p style="margin-bottom: 25px;">Total Amount Payable: <strong id="payAmount" style="font-size: 36px; color: #6a11cb; display: block; margin-top: 5px;">₹0</strong></p>
+                
+                <button class="btn" id="payBtn" style="background: #3399cc; color: white; width: 100%; border: none; padding: 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; box-shadow: 0 4px 15px rgba(51, 153, 204, 0.4);" onclick="triggerRazorpay()">Pay Securely via Razorpay</button>
+                <button class="btn" onclick="location.reload()" style="background: transparent; color: #64748b; margin-top: 15px; border: 1px solid #e2e8f0; width: 100%; padding: 10px;">Cancel & Return</button>
+                
+                <p style="font-size: 12px; color: #94a3b8; margin-top: 25px; display: flex; align-items: center; justify-content: center; gap: 5px;">🔒 <span>Verified by Razorpay API (Test Mode)</span></p>
+            </div>
+
+            <div id="success-message" style="display:none; text-align: center; background: #e8f5e9; padding: 30px; border-radius: 12px; margin-top: 20px; border: 1px solid #2e7d32;">
+                <h3 style="color: #2e7d32;">✓ Registration Confirmed!</h3>
+                <p>You're all set for <span id="success-event-name">Event</span>. Your details have been sent to the organizer.</p>
+                <button class="btn" onclick="location.href='/student-dashboard/'" style="margin-top: 20px; background: #2e7d32;">View My Dashboard</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/script.js?v=9"></script>
+    <script>
+        let currentEvent = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const slug = urlParams.get('event') || urlParams.get('id');
+            
+            if (!slug) {
+                document.getElementById('event-title').innerText = "No Event Specified";
+                return;
+            }
+
+            try {
+                // Fetch dynamic event data from Django API
+                const res = await apiGet(`/api/events/?slug=${encodeURIComponent(slug)}`);
+                const data = await res.json();
+                
+                if (data && data.length > 0) {
+                    currentEvent = data[0];
+                } else {
+                    const resName = await apiGet(`/api/events/?name=${encodeURIComponent(slug)}`);
+                    const dataName = await resName.json();
+                    if (dataName && dataName.length > 0) currentEvent = dataName[0];
+                }
+
+                if (!currentEvent) {
+                    document.getElementById('event-title').innerText = "Event Not Found";
+                    return;
+                }
+
+                // Populate UI
+                document.getElementById('event-title').innerText = currentEvent.name;
+                const deadlineStr = currentEvent.reg_deadline ? ` | ⏰ Deadline: ${currentEvent.reg_deadline}` : "";
+                document.getElementById('event-meta').innerText = `📍 ${currentEvent.venue} | 📅 ${currentEvent.date}${deadlineStr}`;
+                
+                const badge = document.getElementById('event-badge');
+                badge.innerText = currentEvent.category;
+                badge.style.display = 'inline-block';
+                const cat = currentEvent.category.toLowerCase();
+                let bColor = '#6a11cb';
+                if (cat.includes('tech')) bColor = '#3b82f6';
+                else if (cat.includes('work')) bColor = '#10b981';
+                else if (cat.includes('cult')) bColor = '#ec4899';
+                badge.style.background = bColor + '22';
+                badge.style.color = bColor;
+
+                document.getElementById('event-desc').innerHTML = currentEvent.description;
+                document.getElementById('success-event-name').innerText = currentEvent.name;
+                document.title = `${currentEvent.name} - Campus Vizha`;
+
+                // Price UI
+                const priceBadge = document.getElementById('price-badge');
+                priceBadge.style.display = 'inline-block';
+                if (currentEvent.type === "Paid" && currentEvent.price > 0) {
+                    priceBadge.innerText = "₹ " + currentEvent.price;
+                    priceBadge.style.background = "#fff3e0";
+                    priceBadge.style.color = "#f57c00";
+                } else {
+                    priceBadge.innerText = "FREE";
+                    priceBadge.style.background = "#e8f5e9";
+                    priceBadge.style.color = "#2e7d32";
+                }
+
+                // Handle Auth & Registration Status
+                const isLoggedIn = getCookie("isLoggedIn") === "true";
+                const userRole = getCookie("userRole");
+                const regForm = document.getElementById('eventForm');
+                const loginPrompt = document.getElementById('login-prompt');
+                const regSection = document.getElementById('reg-section');
+
+                // Deadline Check
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                const deadline = currentEvent.reg_deadline ? new Date(currentEvent.reg_deadline) : null;
+                const deadlinePassed = deadline && deadline < today;
+
+                if (deadlinePassed) {
+                    regSection.innerHTML = `
+                        <div style="text-align: center; padding: 20px; border: 2px dashed #ef4444; border-radius: 12px; background: rgba(239, 68, 68, 0.05);">
+                            <h3 style="color: #ef4444; margin-bottom: 10px;">🚫 Registration Closed</h3>
+                            <p style="color: var(--text-muted);">The registration deadline for this event was <strong>${currentEvent.reg_deadline}</strong>.</p>
+                            <button class="btn" onclick="location.href='/events/'" style="margin-top: 15px; background: #64748b;">Back to Events</button>
+                        </div>
+                    `;
+                } else if (isLoggedIn && userRole === "student") {
+                    const regRes = await apiGet('/api/my-registrations/');
+                    const myRegs = await regRes.json();
+                    const alreadyReg = myRegs.some(r => r.event === currentEvent.id);
+
+                    if (alreadyReg) {
+                        regSection.style.display = 'none';
+                        document.getElementById('success-message').style.display = 'block';
+                        document.getElementById('success-message').innerHTML = `
+                            <h3 style="color: #2e7d32;">✓ Already Registered!</h3>
+                            <p>You have already secured your spot for <strong>${currentEvent.name}</strong>.</p>
+                            <button class="btn" onclick="location.href='/student-dashboard/'" style="margin-top: 20px; background: #2e7d32;">View My Dashboard</button>
+                        `;
+                    } else {
+                        regForm.style.display = 'flex';
+                        const savedName = getCookie("userName");
+                        if (savedName) document.getElementById('userName').value = savedName;
+                    }
+                } else if (isLoggedIn && userRole !== "student") {
+                    loginPrompt.style.display = 'block';
+                    document.getElementById('reg-title').innerText = "Registration Only for Students";
+                    loginPrompt.innerHTML = `<p>Only students can register for events. Please login with a student account.</p>`;
+                } else {
+                    loginPrompt.style.display = 'block';
+                }
+            } catch (err) {
+                console.error("Error loading event details", err);
+            }
+        });
+
+        let tempRegistrationData = null;
+
+        document.getElementById('eventForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            tempRegistrationData = {
+                dept: document.getElementById('userDept').value,
+                reg_no: document.getElementById('userReg').value
+            };
+            if (currentEvent.type === "Paid" && currentEvent.price > 0) {
+                document.getElementById('reg-section').style.display = 'none';
+                document.getElementById('payment-gateway').style.display = 'block';
+                document.getElementById('payAmount').innerText = "₹ " + currentEvent.price;
+            } else {
+                finalizeRegistration();
+            }
+        });
+
+        async function triggerRazorpay() {
+            try {
+                const btn = document.getElementById('payBtn');
+                btn.innerText = "Processing Payment...";
+                btn.disabled = true;
+
+                // 1. Create order via Backend API
+                const orderRes = await apiPost('/api/payment/razorpay/', { 
+                    amount: currentEvent.price, 
+                    event_id: currentEvent.id 
+                });
+                const orderData = await orderRes.json();
+
+                if (!orderRes.ok) throw new Error("Order creation failed");
+
+                // 2. Launch actual Razorpay SDK using the created Order ID
+                var options = {
+                    "key": orderData.key,
+                    "amount": orderData.amount,
+                    "currency": orderData.currency,
+                    "name": "Campus Vizha",
+                    "description": "Registration for " + currentEvent.name,
+                    "order_id": orderData.order_id,
+                    "handler": async function (response) {
+                        try {
+                            // 3. Verify real payment signature via Backend API
+                            const verifyRes = await apiPost('/api/payment/verify/', { 
+                                razorpay_payment_id: response.razorpay_payment_id,
+                                razorpay_order_id: response.razorpay_order_id,
+                                razorpay_signature: response.razorpay_signature
+                            });
+                            
+                            if (verifyRes.ok) {
+                                finalizeRegistration();
+                            } else {
+                                alert("Payment verification failed. Please contact support.");
+                                btn.innerText = "Pay Securely via Razorpay";
+                                btn.disabled = false;
+                            }
+                        } catch (err) {
+                            alert("Verification network error: " + err.message);
+                            btn.innerText = "Pay Securely via Razorpay";
+                            btn.disabled = false;
+                        }
+                    },
+                    "prefill": {
+                        "name": getCookie('userName') || "Student",
+                        "email": "student@campusvizha.edu"
+                    },
+                    "theme": { "color": "#6a11cb" },
+                    "modal": {
+                        "ondismiss": function(){
+                            btn.innerText = "Pay Securely via Razorpay";
+                            btn.disabled = false;
+                        }
+                    }
+                };
+
+                var rzp1 = new Razorpay(options);
+                rzp1.on('payment.failed', function (response){
+                    alert("Payment Failed: " + response.error.description);
+                    btn.innerText = "Pay Securely via Razorpay";
+                    btn.disabled = false;
+                });
+                rzp1.open();
+
+            } catch (err) {
+                alert("Payment initiation failed: " + err.message);
+                document.getElementById('payBtn').innerText = "Pay Securely via Razorpay";
+                document.getElementById('payBtn').disabled = false;
+            }
+        }
+
+        async function finalizeRegistration() {
+            try {
+                const res = await apiPost(`/api/events/${currentEvent.id}/register/`, tempRegistrationData);
+                const data = await res.json();
+                if (res.ok) {
+                    document.getElementById('reg-section').style.display = 'none';
+                    document.getElementById('payment-gateway').style.display = 'none';
+                    document.getElementById('success-message').style.display = 'block';
+                } else {
+                    alert(data.error || "Registration failed.");
+                }
+            } catch (err) {
+                alert("Network error: " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

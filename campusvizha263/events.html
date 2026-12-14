@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Events - Campus Vizha</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .category-section { margin-bottom: 50px; }
+        .empty-state { text-align: center; padding: 40px; color: #94a3b8; background: rgba(255,255,255,0.05); border-radius: 12px; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo"><h2>Campus Vizha</h2></div>
+            <ul>
+                <li><a href="#" onclick="toggleTheme(); return false;" class="theme-btn" style="font-size: 18px;" title="Toggle Theme"><span class="theme-icon">☀️</span></a></li>
+                <li><a href="/">Home</a></li>
+                <li><a href="/events/">Events</a></li>
+                <li id="nav-dashboard" style="display:none;"><a href="#">Dashboard</a></li>
+                <li id="nav-profile" style="display:none;"><a href="/profile/">Profile</a></li>
+                <li id="nav-login"><a href="/login/">Login</a></li>
+                <li id="nav-logout" style="display:none;"><a href="#" onclick="logoutUser()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="section">
+        <div class="page-header" style="text-align: center; margin-bottom: 20px; background: #6a11cb; padding: 40px; border-radius: 15px; color: white; box-shadow: 0 10px 30px rgba(106, 17, 203, 0.3);">
+            <h2>Upcoming Campus Events</h2>
+            <p>Discover opportunities, workshops, and fests at Sona College.</p>
+        </div>
+        
+        <div class="search-container" style="position: sticky; top: 80px; z-index: 900; text-align: center; margin-bottom: 40px; padding: 15px 0;">
+            <input type="text" id="eventSearch" placeholder="Search events by name or category..." style="padding: 15px 25px; width: 60%; max-width: 600px; border-radius: 30px; border: 1px solid var(--glass-border); box-shadow: 0 10px 30px rgba(0,0,0,0.3); background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: var(--text-main); font-size: 16px; outline: none; transition: all 0.3s ease;">
+        </div>
+
+        <div id="events-container">
+            <p style="text-align:center; color: var(--text-main);">Loading events...</p>
+        </div>
+    </main>
+
+    <footer>
+        <p>Contact: <a href="mailto:campusvizha@college.edu">campusvizha@college.edu</a></p>
+    </footer>
+
+    <script src="/js/script.js?v=9"></script>
+    <script>
+        let allEvents = [];
+
+        async function loadEvents() {
+            const container = document.getElementById('events-container');
+            try {
+                const res = await apiGet('/api/events/');
+                allEvents = await res.json();
+                renderEvents(allEvents);
+            } catch (err) {
+                container.innerHTML = `<p style="text-align:center; color:#ef4444;">Error loading events: ${err.message}</p>`;
+            }
+        }
+
+        function renderEvents(events) {
+            const container = document.getElementById('events-container');
+            if (events.length === 0) {
+                container.innerHTML = `<div class="empty-state"><h3>No events found matching your search.</h3></div>`;
+                return;
+            }
+
+            // Group by category
+            const categories = {};
+            events.forEach(ev => {
+                const cat = ev.category || 'Other';
+                if (!categories[cat]) categories[cat] = [];
+                categories[cat].push(ev);
+            });
+
+            container.innerHTML = Object.keys(categories).map(cat => `
+                <div class="category-section">
+                    <div class="category-header" style="margin-bottom: 20px;">
+                        <h3 style="color: var(--text-main); border-bottom: 2px solid ${getCategoryColor(cat)}; padding-bottom: 10px; display: inline-block;">${cat}</h3>
+                    </div>
+                    <div class="cards">
+                        ${categories[cat].map(ev => `
+                            <div class="card event-card">
+                                <span class="badge" style="background: ${getCategoryColor(cat)}22; color: ${getCategoryColor(cat)}; border: 1px solid ${getCategoryColor(cat)}44;">${ev.category}</span>
+                                <span class="badge" style="background:${ev.type === 'Paid' ? 'rgba(245, 124, 0, 0.1)' : 'rgba(46, 125, 50, 0.1)'}; color:${ev.type === 'Paid' ? '#f57c00' : '#2e7d32'}; border: 1px solid ${ev.type === 'Paid' ? '#f57c0044' : '#2e7d3244'}; margin-left: 5px;">
+                                    ${ev.type === 'Paid' ? '₹ ' + ev.price : 'FREE'}
+                                </span>
+                                <h3>${ev.name}</h3>
+                                <p>📅 <strong>Date:</strong> ${ev.date}</p>
+                                <p>📍 <strong>Venue:</strong> ${ev.venue}</p>
+                                <p style="font-size: 13px; color: ${isPassed(ev.reg_deadline) ? '#ef4444' : 'var(--text-muted)'};">
+                                    ⏰ <strong>Deadline:</strong> ${ev.reg_deadline || 'No Deadline'}
+                                </p>
+                                <p style="font-size: 13px; margin: 10px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${ev.description}</p>
+                                <button class="btn" onclick="location.href='/event-details/?event=${encodeURIComponent(ev.slug || ev.name)}'" style="width:100%; margin-top:10px; ${isPassed(ev.reg_deadline) ? 'background:#64748b' : ''}">
+                                    ${isPassed(ev.reg_deadline) ? 'Closed' : 'View Details'}
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function isPassed(deadline) {
+            if (!deadline) return false;
+            const d = new Date(deadline);
+            d.setHours(0,0,0,0);
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            return d < today;
+        }
+
+        function getCategoryColor(cat) {
+            cat = cat.toLowerCase();
+            if (cat.includes('tech')) return '#2575fc';
+            if (cat.includes('cult') || cat.includes('art')) return '#f59e0b';
+            if (cat.includes('work')) return '#8b5cf6';
+            if (cat.includes('sport')) return '#10b981';
+            return '#6a11cb';
+        }
+
+        document.getElementById('eventSearch').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            const filtered = allEvents.filter(ev => 
+                ev.name.toLowerCase().includes(query) || 
+                ev.category.toLowerCase().includes(query) ||
+                ev.description.toLowerCase().includes(query)
+            );
+            renderEvents(filtered);
+        });
+
+        document.addEventListener('DOMContentLoaded', loadEvents);
+    </script>
+</body>
+</html>

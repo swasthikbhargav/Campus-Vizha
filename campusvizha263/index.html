@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Vizha - Home</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        html { scroll-behavior: smooth; }
+
+        /* ── Hero ── */
+        .hero {
+            --hero-grad: linear-gradient(rgba(15, 23, 42, 0.5), rgba(15, 23, 42, 0.65));
+            background-color: var(--bg-base);
+            background-image: var(--hero-grad), url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+
+        :root.light-mode .hero {
+            --hero-grad: linear-gradient(rgba(240, 244, 250, 0.3), rgba(240, 244, 250, 0.45));
+        }
+
+        .hero-subtitle {
+            color: #efefef;
+            font-size: 1.35rem;
+            font-weight: 600;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.6);
+            transition: all 0.3s ease;
+            margin-bottom: 40px;
+        }
+
+        :root.light-mode .hero-subtitle {
+            color: var(--text-main) !important;
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+            font-weight: 700;
+        }
+
+        /* ── Particle Canvas ── */
+        #particle-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Everything above the canvas */
+        header, main, footer, .hero-content, #cookie-consent-banner {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Keep chatbot fixed in bottom-right regardless of canvas stacking */
+        #chat-bubble, #chat-popup { position: fixed !important; z-index: 2001 !important; }
+
+        /* ── Typewriter cursor ── */
+        .typewriter-wrap { display: inline-block; }
+        .cursor-blink {
+            display: inline-block;
+            width: 3px;
+            background: var(--accent-color);
+            margin-left: 4px;
+            animation: blink 0.75s step-end infinite;
+            vertical-align: middle;
+            height: 0.85em;
+            border-radius: 2px;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* ── Hero fade-in ── */
+        .hero-content {
+            animation: heroFadeUp 1.2s cubic-bezier(0.16,1,0.3,1) both;
+        }
+        @keyframes heroFadeUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Scroll-reveal ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-left  { opacity: 0; transform: translateX(-40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+        .reveal-right { opacity: 0; transform: translateX( 40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+        .reveal-left.visible, .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+        /* stagger siblings */
+        .stagger > *:nth-child(1) { transition-delay: 0.05s; }
+        .stagger > *:nth-child(2) { transition-delay: 0.15s; }
+        .stagger > *:nth-child(3) { transition-delay: 0.25s; }
+        .stagger > *:nth-child(4) { transition-delay: 0.35s; }
+
+        /* ── Card hover lift ── */
+        .card {
+            transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.35s ease !important;
+        }
+        .card:hover {
+            transform: translateY(-8px) scale(1.02) !important;
+            box-shadow: 0 24px 60px rgba(79,70,229,0.25) !important;
+        }
+
+        /* ── Floating stat badges in hero ── */
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        .hero-stat {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px;
+            padding: 12px 24px;
+            text-align: center;
+            animation: floatBadge 4s ease-in-out infinite;
+        }
+        .hero-stat:nth-child(2) { animation-delay: 0.8s; }
+        .hero-stat:nth-child(3) { animation-delay: 1.6s; }
+        .hero-stat h3 { font-size: 1.5rem; color: #fff; margin: 0 0 2px; }
+        .hero-stat p  { font-size: 11px; color: rgba(255,255,255,0.6); margin: 0; text-transform: uppercase; letter-spacing: 1px; }
+
+        @keyframes floatBadge {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+
+        /* ── Gradient text on section headings ── */
+        .gradient-heading {
+            background: var(--primary-grad);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ── Hover glow on How-it-works icons ── */
+        .step-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+            display: inline-block;
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+        .card:hover .step-icon {
+            transform: scale(1.2) rotate(-5deg);
+            filter: drop-shadow(0 0 10px rgba(79,70,229,0.6));
+        }
+
+        /* ── Button pulse on load ── */
+        .btn-pulse { animation: pulse 2.5s ease infinite; }
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 0 0 0 rgba(79,70,229,0.4); }
+            50%      { box-shadow: 0 0 0 12px rgba(79,70,229,0); }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Particle Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <header>
+        <nav>
+            <div class="logo">
+                <h2>Campus Vizha</h2>
+            </div>
+            <ul>
+                <li><a href="#" onclick="toggleTheme(); return false;" class="theme-btn" style="font-size: 18px;"
+                        title="Toggle Theme"><span class="theme-icon">☀️</span></a></li>
+                <li><a href="/">Home</a></li>
+                <li><a href="/events/">Events</a></li>
+                <li id="nav-dashboard" style="display:none;"><a href="#">Dashboard</a></li>
+                <li id="nav-profile" style="display:none;"><a href="/profile/">Profile</a></li>
+                <li><a href="#about-section">About</a></li>
+                <li id="nav-login"><a href="/login/" class="login-btn-nav">Login</a></li>
+                <li id="nav-logout" style="display:none;"><a href="#" onclick="logoutUser()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1><span class="typewriter-wrap"><span id="typewriter-text"></span><span class="cursor-blink"></span></span></h1>
+            <p class="hero-subtitle">Discover, register, and manage campus events easily</p>
+            <div class="hero-btns">
+                <button class="btn btn-pulse" onclick="location.href='/events/'">View Events</button>
+                <button class="btn btn-secondary" onclick="location.href='/register/'">Register Now</button>
+            </div>
+        </div>
+    </section>
+
+    <main class="dashboard">
+        <!-- About -->
+        <section id="about-section" class="section">
+            <div class="card about-content reveal">
+                <h2 class="gradient-heading">About Campus Vizha</h2>
+                <p>
+                    Campus Vizha is a specialized event management platform designed to streamline college activities.
+                    It allows students to discover technical and non-technical events, register with their details,
+                    and download participation certificates seamlessly.
+                </p>
+            </div>
+        </section>
+
+        <!-- How it works -->
+        <section class="section how-it-works" style="margin-top: 20px;">
+            <h2 class="gradient-heading reveal" style="text-align: center; margin-bottom: 30px; font-size: 2rem;">How Campus Vizha Works</h2>
+            <div class="stagger" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px;">
+                <div class="card reveal" style="text-align: center; border-top: 4px solid #ba68c8;">
+                    <div class="step-icon">👤</div>
+                    <h3 style="margin-bottom: 10px; color: var(--text-main);">1. Create a Profile</h3>
+                    <p style="font-size: 14px; line-height: 1.5; color: var(--text-muted);">Sign up as a Student, Organizer, or Admin to unlock your personalized role-based dashboard.</p>
+                </div>
+                <div class="card reveal" style="text-align: center; border-top: 4px solid #64b5f6;">
+                    <div class="step-icon">📅</div>
+                    <h3 style="margin-bottom: 10px; color: var(--text-main);">2. Discover or Host</h3>
+                    <p style="font-size: 14px; line-height: 1.5; color: var(--text-muted);">Students explore upcoming events, while Organizers can easily propose new events for Admin approval.</p>
+                </div>
+                <div class="card reveal" style="text-align: center; border-top: 4px solid #81c784;">
+                    <div class="step-icon">🎟️</div>
+                    <h3 style="margin-bottom: 10px; color: var(--text-main);">3. Register Instantly</h3>
+                    <p style="font-size: 14px; line-height: 1.5; color: var(--text-muted);">Secure your spot in seconds. Organizers can track live analytics and manage their registrants.</p>
+                </div>
+                <div class="card reveal" style="text-align: center; border-top: 4px solid #ffb74d;">
+                    <div class="step-icon">📜</div>
+                    <h3 style="margin-bottom: 10px; color: var(--text-main);">4. Earn Certificates</h3>
+                    <p style="font-size: 14px; line-height: 1.5; color: var(--text-muted);">Upon successful completion of the event, organizers issue digital certificates straight to your dashboard.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Event categories -->
+        <section class="upcoming-events">
+            <h3 class="reveal" style="text-align:center; font-size:1.5rem; margin-bottom: 15px;">Upcoming Categories</h3>
+            <div class="cards stagger">
+                <div class="card reveal-left" style="border-left: 4px solid #4f46e5;">
+                    <h3>Technical Events</h3>
+                    <p>Register for the latest workshops and symposiums.</p>
+                    <button class="btn" onclick="location.href='/events/'">Explore</button>
+                </div>
+                <div class="card reveal-right" style="border-left: 4px solid #ec4899;">
+                    <h3>Non-Technical Events</h3>
+                    <p>Join cultural programs and sports activities.</p>
+                    <button class="btn" onclick="location.href='/events/'">Explore</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Contact: <a href="mailto:campusvizha@college.edu">campusvizha@college.edu</a></p>
+    </footer>
+
+    <script src="/js/script.js?v=9"></script>
+    <script>
+    // ── 1. PARTICLE SYSTEM ────────────────────────────────────────────────────
+    (function () {
+        const canvas = document.getElementById('particle-canvas');
+        const ctx    = canvas.getContext('2d');
+
+        const COLORS_DARK  = ['#4f46e5','#ec4899','#38bdf8','#a78bfa','#fb923c','#34d399'];
+        const COLORS_LIGHT = ['#6366f1','#e879f9','#0ea5e9','#8b5cf6','#f97316','#10b981'];
+
+        let W, H, particles = [];
+
+        function isLight() {
+            return document.documentElement.classList.contains('light-mode');
+        }
+
+        function resize() {
+            W = canvas.width  = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() { this.reset(true); }
+            reset(init) {
+                this.x  = Math.random() * W;
+                this.y  = init ? Math.random() * H : H + 10;
+                this.r  = 2 + Math.random() * 3.5;
+                this.vx = (Math.random() - 0.5) * 0.6;
+                this.vy = -(0.5 + Math.random() * 1.2);
+                this.alpha  = 0;
+                this.life   = 0;
+                this.maxLife= 220 + Math.random() * 180;
+                const palette = isLight() ? COLORS_LIGHT : COLORS_DARK;
+                this.color  = palette[Math.floor(Math.random() * palette.length)];
+                this.shape  = Math.random() > 0.5 ? 'circle' : 'rect';
+                this.angle  = Math.random() * Math.PI * 2;
+                this.spin   = (Math.random() - 0.5) * 0.06;
+            }
+            update() {
+                this.life++;
+                const t = this.life / this.maxLife;
+                // fade in → fade out
+                this.alpha = t < 0.15 ? t / 0.15 : t > 0.8 ? (1 - t) / 0.2 : 1;
+                this.alpha = Math.min(this.alpha, 0.75);
+                this.x += this.vx;
+                this.y += this.vy;
+                this.angle += this.spin;
+                if (this.life >= this.maxLife) this.reset(false);
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle   = this.color;
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                if (this.shape === 'circle') {
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.r, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillRect(-this.r, -this.r * 0.5, this.r * 2, this.r);
+                }
+                ctx.restore();
+            }
+        }
+
+        const COUNT = 90;
+        for (let i = 0; i < COUNT; i++) particles.push(new Particle());
+
+        function loop() {
+            ctx.clearRect(0, 0, W, H);
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(loop);
+        }
+        loop();
+
+        // Refresh colors when theme changes
+        const origToggle = window.toggleTheme;
+        window.toggleTheme = function () {
+            origToggle && origToggle();
+            const palette = isLight() ? COLORS_LIGHT : COLORS_DARK;
+            particles.forEach(p => {
+                p.color = palette[Math.floor(Math.random() * palette.length)];
+            });
+        };
+    })();
+
+    // ── 2. HERO TYPEWRITER ────────────────────────────────────────────────────
+    (function () {
+        const phrases = [
+            'One Platform for College Events',
+            'Discover. Register. Celebrate.',
+            'Your Campus. Your Events. Simplified.',
+        ];
+        const el = document.getElementById('typewriter-text');
+        let pi = 0, ci = 0, deleting = false;
+        const speed = { type: 55, del: 30, pause: 1800 };
+
+        function tick() {
+            const phrase = phrases[pi];
+            if (!deleting) {
+                el.textContent = phrase.slice(0, ++ci);
+                if (ci === phrase.length) { deleting = true; return setTimeout(tick, speed.pause); }
+            } else {
+                el.textContent = phrase.slice(0, --ci);
+                if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; }
+            }
+            setTimeout(tick, deleting ? speed.del : speed.type);
+        }
+        setTimeout(tick, 600);
+    })();
+
+    // ── 3. HERO IMAGE SLIDESHOW ───────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', () => {
+        const hero = document.querySelector('.hero');
+        const slides = [
+            "url('https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=1200&q=80')",
+            "url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80')",
+            "url('https://images.unsplash.com/photo-1511629091441-ee46146481b6?auto=format&fit=crop&w=1200&q=80')"
+        ];
+        let s = 0;
+        setInterval(() => {
+            s = (s + 1) % slides.length;
+            hero.style.backgroundImage = `var(--hero-grad), ${slides[s]}`;
+        }, 5000);
+    });
+
+    // ── 4. SCROLL REVEAL ─────────────────────────────────────────────────────
+    (function () {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    io.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.15 });
+
+        document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => io.observe(el));
+    })();
+
+    // ── 5. LIVE EVENT COUNT STAT ──────────────────────────────────────────────
+    (async function () {
+        try {
+            const res  = await apiGet('/api/stats/');
+            const data = await res.json();
+            const el   = document.getElementById('stat-events');
+            if (el && data.liveEvents !== undefined) {
+                // Animated counter
+                let n = 0, target = data.liveEvents;
+                const step = () => {
+                    n = Math.min(n + Math.ceil(target / 20), target);
+                    el.textContent = n;
+                    if (n < target) requestAnimationFrame(step);
+                };
+                step();
+            }
+        } catch (e) { /* silently ignore */ }
+    })();
+    </script>
+</body>
+
+</html>

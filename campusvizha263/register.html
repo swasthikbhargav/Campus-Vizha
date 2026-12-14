@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Campus Vizha</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div style="display:flex; align-items:center; gap:15px;">
+                <a href="javascript:history.back()" style="color:white; text-decoration:none; font-size:24px;" title="Go Back">←</a>
+                <div class="logo"><h2>Campus Vizha</h2></div>
+            </div>
+            <ul>
+                <li><a href="#" onclick="toggleTheme(); return false;" class="theme-btn" style="font-size: 18px;" title="Toggle Theme"><span class="theme-icon">☀️</span></a></li>
+                <li><a href="/">Home</a></li>
+                <li id="nav-dashboard" style="display:none;"><a href="#">Dashboard</a></li>
+                <li id="nav-login"><a href="/login/">Login</a></li>
+                <li id="nav-logout" style="display:none;"><a href="#" onclick="logoutUser()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="section">
+        <form id="registerForm" class="auth-card" onsubmit="event.preventDefault(); registerUser();">
+            <h2>Create Account</h2>
+            <p style="margin-bottom: 20px; color: #666;">Join the Campus Vizha community to discover and host events.</p>
+            
+            <div class="input-group">
+                <input type="text" id="regName" placeholder="Full Name" required>
+            </div>
+
+            <div class="input-group">
+                <input type="email" id="regEmail" placeholder="College Email (@college.edu)" required>
+            </div>
+
+            <div class="password-container">
+                <input type="password" id="regPassword" placeholder="Create Password" required minlength="6">
+                <span class="eye-toggle" onclick="togglePassword('regPassword', this)" title="Toggle Visibility">👁️‍🗨️</span>
+            </div>
+            
+            <div class="input-group">
+                <select id="regRole" required>
+                    <option value="" disabled selected>Select Your Role</option>
+                    <option value="student">Student (To attend events)</option>
+                    <option value="organizer">Organizer (To host events)</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn">Sign Up</button>
+
+            <p class="auth-footer" style="margin-top:20px; font-size: 14px; text-align: center;">
+                Already have an account? <a href="/login/" style="color: #6a11cb; font-weight: 600;">Login here</a>
+            </p>
+        </form>
+    </main>
+
+    <footer>
+        <p>Contact: <a href="mailto:campusvizha@college.edu">campusvizha@college.edu</a></p>
+    </footer>
+
+    <script src="/js/script.js?v=9"></script>
+</body>
+</html>

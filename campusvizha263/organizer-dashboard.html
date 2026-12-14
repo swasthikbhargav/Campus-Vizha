@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizer Dashboard - Campus Vizha</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .org-table { width: 100%; border-collapse: collapse; background: transparent; color: inherit; margin-top: 15px; border-radius: 8px; overflow: hidden; }
+        .org-table th, .org-table td { padding: 15px; border-bottom: 1px solid var(--glass-border); text-align: left; }
+        .status-dot { height: 10px; width: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+        .dashboard-header { background: var(--glass-bg); backdrop-filter: blur(16px); padding: 40px; border-radius: 15px; margin-bottom: 30px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div style="display:flex; align-items:center; gap:15px;">
+                <a href="javascript:history.back()" style="color:white; text-decoration:none; font-size:24px;" title="Go Back">←</a>
+                <div class="logo"><h2>Campus Vizha</h2></div>
+            </div>
+            <ul>
+                <li><a href="#" onclick="toggleTheme(); return false;" class="theme-btn" style="font-size: 18px;" title="Toggle Theme"><span class="theme-icon">☀️</span></a></li>
+                <li><a href="/">Home</a></li>
+                <li><a href="/events/">Events</a></li>
+                <li><a href="#submit-section">Add Event</a></li>
+                <li id="nav-dashboard"><a href="/organizer-dashboard/" class="active">Dashboard</a></li>
+                <li id="nav-profile"><a href="/profile/">👤 Organizer Profile</a></li>
+                <li><a href="#" onclick="logoutUser()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="dashboard section">
+        <section class="dashboard-header">
+            <h2>Organizer Panel</h2>
+            <p>Welcome back! You are currently managing <strong>2</strong> events.</p>
+        </section>
+
+        <section class="section">
+                <h3 style="margin: 0; color: var(--text-main);">Recent Registrations</h3>
+                <button class="btn" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6; border: 1px solid rgba(139,92,246,0.2); padding: 8px 15px; font-size: 13px; font-weight: 600;" onclick="window.location.href='/certificate/'">Preview Certificate Template</button>
+            <div class="card" style="padding: 0; overflow-x: auto;">
+                <table class="org-table">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Department</th>
+                            <th>ID / Reg No</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orgStudentList">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section">
+            <h3 style="margin-bottom: 15px;">My Managed Events</h3>
+            <div class="cards" id="orgManagedEvents">
+                <!-- Dynamite event cards injected by script -->
+            </div>
+        </section>
+
+        <section id="submit-section" class="section">
+            <div class="card" style="max-width: 600px; margin: 40px auto;">
+                <h3>Post New Event</h3>
+                <p style="margin-bottom: 20px;">Submit your event for Admin approval.</p>
+                <form id="eventForm" onsubmit="event.preventDefault(); submitEvent(); return false;">
+                    <div class="input-group">
+                        <label>Event Name</label>
+                        <input type="text" id="eventName" placeholder="e.g. Hackathon 2026" required> 
+                    </div>
+                    <div class="input-group">
+                        <label>Event Category</label>
+                        <select id="eventCategory" required style="width:100%; padding:12px; background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:8px; color:var(--text-main); font-family:inherit;">
+                            <option value="" disabled selected>Select Category...</option>
+                            <option value="Technical">Technical Event</option>
+                            <option value="Non-Technical">Non-Technical Event</option>
+                            <option value="Workshop">Workshop</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Pricing Type</label>
+                        <select id="eventType" required onchange="document.getElementById('priceGroup').style.display = this.value === 'Paid' ? 'block' : 'none';" style="width:100%; padding:12px; background:var(--glass-bg); border:1px solid var(--glass-border); border-radius:8px; color:var(--text-main); font-family:inherit;">
+                            <option value="Free" selected>Free Event</option>
+                            <option value="Paid">Paid Event</option>
+                        </select>
+                    </div>
+                    <div class="input-group" id="priceGroup" style="display: none;">
+                        <label>Ticket Price (₹)</label>
+                        <input type="number" id="eventPrice" placeholder="e.g. 250" min="1">
+                    </div>
+                    <div class="input-group">
+                        <label>Event Date</label>
+                        <input type="date" id="eventDate" required> 
+                    </div>
+                    <div class="input-group">
+                        <label>Registration Deadline</label>
+                        <input type="date" id="eventDeadline" required> 
+                        <small style="color: #666; font-size: 11px;">Students cannot register after this date.</small>
+                    </div>
+                    <div class="input-group">
+                        <label>Venue</label>
+                        <input type="text" id="eventVenue" placeholder="IT Block Auditorium" required> 
+                    </div>
+                    <div class="input-group">
+                        <label>Description</label>
+                        <textarea id="eventDesc" placeholder="Briefly describe the event..." rows="4" required style="width:100%; border:1px solid #ddd; border-radius:5px; padding:10px;"></textarea>
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">Submit for Approval</button> 
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script src="/js/script.js?v=9"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Role Guard
+            const role = getCookie("userRole");
+            if (role !== "organizer") {
+                alert("Organizer access only!");
+                window.location.href = "/login/";
+                return;
+            }
+            loadManagedEvents();
+            loadOrgData();
+        });
+
+        async function loadManagedEvents() {
+            const container = document.getElementById('orgManagedEvents');
+            try {
+                const res = await apiGet('/api/my-events/');
+                const myEvents = await res.json();
+
+                if (myEvents.length === 0) {
+                    container.innerHTML = `<p style="color:#888; padding:20px;">No events submitted yet. Use the form below to post your first event!</p>`;
+                    return;
+                }
+
+                container.innerHTML = myEvents.map(ev => {
+                    let badgeClass = "pending-bg";
+                    let badgeText = "PENDING";
+                    let actionHTML = `<p>⏳ Awaiting Admin Review</p><button class="btn" disabled style="width: 100%; margin-top: 15px; opacity: 0.5;">Locked</button>`;
+
+                    if (ev.status === "Approved") {
+                        badgeClass = "completed-bg";
+                        badgeText = "APPROVED";
+                        actionHTML = `<p>📊 <strong>${ev.registration_count || 0}</strong> Students Registered</p>
+                            <button class="btn" onclick="location.href='/registrations/?id=${ev.id}&name=${encodeURIComponent(ev.name)}'" style="width: 100%; margin-top: 15px;">View Analytics</button>`;
+                    } else if (ev.status === "Rejected") {
+                        badgeClass = "";
+                        badgeText = "REJECTED";
+                        actionHTML = `<p style="color:#ef4444;">❌ Request Denied by Admin</p>
+                            <button class="btn" disabled style="width:100%;margin-top:15px;background:rgba(239,68,68,0.2);color:#ef4444;">Archived</button>`;
+                    } else if (ev.status === "Cancelled") {
+                        badgeClass = "";
+                        badgeText = "CANCELLED";
+                        actionHTML = `<p style="color:#fbbf24;">⚠️ Event Cancelled</p>`;
+                    }
+
+                    const priceBadge = ev.type === "Paid"
+                        ? `<span class="badge" style="background:#fff3e0;color:#f57c00;margin-left:5px;">₹ ${ev.price}</span>`
+                        : `<span class="badge" style="background:#e8f5e9;color:#2e7d32;margin-left:5px;">FREE</span>`;
+
+                    return `
+                    <div class="card">
+                        <span class="badge ${badgeClass}" ${badgeClass==='' ? 'style="background:rgba(239,68,68,0.2);color:#ef4444;border:1px solid rgba(239,68,68,0.3);"' : ''}>${badgeText}</span>
+                        ${priceBadge}
+                        <h3 style="margin-top:10px;">${ev.name}</h3>
+                        <p>📅 ${ev.date}</p>
+                        ${actionHTML}
+                    </div>`;
+                }).join('');
+            } catch (err) {
+                container.innerHTML = `<p style="color:#ef4444;">Failed to load events: ${err.message}</p>`;
+            }
+        }
+
+        async function loadOrgData() {
+            const listBody = document.getElementById('orgStudentList');
+            try {
+                // Get all events managed by this organizer to find their IDs
+                const evRes  = await apiGet('/api/my-events/');
+                const myEvts = await evRes.json();
+                const approvedEvts = myEvts.filter(e => e.status === 'Approved');
+
+                if (approvedEvts.length === 0) {
+                    listBody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:#888;">No approved events yet.</td></tr>`;
+                    return;
+                }
+
+                let allRows = [];
+                for (const ev of approvedEvts) {
+                    const regRes  = await apiGet(`/api/event-registrations/${ev.id}/`);
+                    const regList = await regRes.json();
+                    regList.forEach(r => { r._eventId = ev.id; });
+                    allRows = allRows.concat(regList);
+                }
+
+                if (allRows.length === 0) {
+                    listBody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:#888;">No students registered yet.</td></tr>`;
+                    return;
+                }
+
+                listBody.innerHTML = allRows.map(reg => {
+                    const badgeClass = (reg.status === 'Completed' || reg.status === 'Confirmed') ? 'completed-bg' : 'pending-bg';
+                    let actionBtn = '';
+                    if (reg.status === 'Completed') {
+                        actionBtn = '<span style="color:#34d399;font-size:12px;font-weight:bold;">✔ Issued</span>';
+                    } else {
+                        actionBtn = `<button onclick="orgGenCert(${reg.id},'${String(reg.name).replace(/'/g,"\\'")}' )" class="action-btn-small" style="background:var(--primary-grad);color:white;">Issue Certificate</button>`;
+                    }
+                    return `
+                    <tr>
+                        <td><strong>${reg.name}</strong></td>
+                        <td>${reg.dept || '-'}</td>
+                        <td>${reg.regNo || 'N/A'}</td>
+                        <td><span class="status-badge ${badgeClass}">${reg.status}</span></td>
+                        <td>${actionBtn}</td>
+                    </tr>`;
+                }).join('');
+            } catch (err) {
+                listBody.innerHTML = `<tr><td colspan="5" style="color:#ef4444;">Error loading data: ${err.message}</td></tr>`;
+            }
+        }
+
+        async function orgGenCert(regId, studentName) {
+            try {
+                const res = await apiPost(`/api/issue-certificate/${regId}/`, {});
+                const data = await res.json();
+                if (res.ok) {
+                    alert("Digital Certificate Issued for " + studentName);
+                    loadOrgData();
+                } else {
+                    alert(data.error || 'Failed to issue certificate.');
+                }
+            } catch (err) {
+                alert('Network error: ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>
